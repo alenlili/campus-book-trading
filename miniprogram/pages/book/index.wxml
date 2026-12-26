@@ -1,0 +1,27 @@
+<view wx:if="{{loading}}" class="state">正在打开图书…</view>
+<view wx:elif="{{error}}" class="state">{{error}}<button bindtap="load">重试</button></view>
+<view wx:else class="wrap detail">
+  <swiper wx:if="{{images.length}}" indicator-dots="{{images.length > 1}}" indicator-active-color="#106351" circular="{{images.length > 1}}">
+    <swiper-item wx:for="{{images}}" wx:key="*this">
+      <image src="{{item}}" data-src="{{item}}" mode="aspectFit" bindtap="preview" binderror="broken"/>
+    </swiper-item>
+  </swiper>
+  <view wx:else class="poster"><view class="fallback">{{info.title}}</view></view>
+  <view class="panel">
+    <view class="row"><text class="price">¥{{info.price}}</text><text class="sub">{{available ? delivery : '已下架或售罄'}}</text></view>
+    <view class="name">{{info.title}}</view>
+    <view wx:if="{{info.author}}">{{info.author}}</view>
+    <view wx:if="{{isbn}}" class="sub">ISBN {{isbn}}</view>
+    <view class="desc">{{description || '卖家暂未填写图书说明'}}</view>
+  </view>
+  <view class="panel">
+    <view class="sub">发布人</view>
+    <view class="title">{{seller}}</view>
+    <view wx:if="{{info.campus}}">{{info.campus}}</view>
+  </view>
+  <view class="footer">
+    <button class="primary" disabled="{{owner || (!available && !liked) || busy}}" loading="{{busy}}" bindtap="favorite">
+      {{owner ? '自己发布的书' : liked ? '取消收藏' : !available ? '暂不可收藏' : logged ? '加入收藏' : '登录后收藏'}}
+    </button>
+  </view>
+</view>

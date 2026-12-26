@@ -1,0 +1,39 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: campus-book-api
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/campus_book_db?serverTimezone=Asia/Shanghai&characterEncoding=utf8&tinyInt1isBit=false}
+    username: ${DB_USER:campus}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DB:0}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 52MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:/mapper/*.xml
+
+campus:
+  jwt-secret: ${JWT_SECRET}
+  sites: ${CAMPUS_SITES:}
+  admin-name: ${BOOTSTRAP_ADMIN:}
+  admin-password: ${BOOTSTRAP_PASSWORD:}

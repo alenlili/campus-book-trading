@@ -1,0 +1,18 @@
+<view class="wrap">
+  <view class="heading">欢迎回来</view>
+  <view class="sub">使用校园书市已有账号，查看收藏和订单</view>
+  <view class="panel">
+    <view class="switcher">
+      <view class="{{mode === 'phone' ? 'chosen' : ''}}" data-mode="phone" bindtap="switchMode">手机号</view>
+      <view class="{{mode === 'student' ? 'chosen' : ''}}" data-mode="student" bindtap="switchMode">学号</view>
+    </view>
+    <form bindsubmit="submit">
+      <input wx:if="{{mode === 'student'}}" name="school" placeholder="注册时填写的学校全名" maxlength="100"/>
+      <input wx:if="{{mode === 'phone'}}" name="account" type="number" placeholder="手机号" maxlength="11"/>
+      <input wx:else name="account" placeholder="学号" maxlength="50"/>
+      <input name="password" password placeholder="登录密码" maxlength="128"/>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button class="primary" form-type="submit" disabled="{{loading}}" loading="{{loading}}">登录</button>
+    </form>
+  </view>
+</view>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.system.mapper.BookMapper">
+    <sql id="visible">
+        b.status = 1 AND b.is_deleted = 0 AND b.stock > 0 AND u.status = 0
+        <if test="viewer != null">
+            AND NOT EXISTS (SELECT 1 FROM user_relation r WHERE r.relation_type = 2
+                            AND r.follower_id = #{viewer} AND r.target_id = b.user_id)
+            AND NOT EXISTS (SELECT 1 FROM user_relation r WHERE r.relation_type = 2
+                            AND r.target_id = #{viewer} AND r.follower_id = b.user_id)
+        </if>
+    </sql>
+
+    <sql id="city">
+        (SELECT CASE WHEN a.city IN ('市辖区','县','省直辖县级行政区划','自治区直辖县级行政区划')
+                     THEN a.province ELSE a.city END
+         FROM user_address a WHERE a.user_id = b.user_id
+         ORDER BY a.is_default DESC, a.create_time DESC, a.id DESC LIMIT 1)
+    </sql>
+
+    <sql id="search">
+        FROM book b JOIN `user` u ON u.id = b.user_id
+        WHERE <include refid="visible"/>
+        <if test="q.categoryId != null">
+            AND (b.category_id = #{q.categoryId}
+                 OR b.category_id IN (SELECT id FROM category WHERE parent_id = #{q.categoryId}))
+        </if>
+        <if test="q.official">AND b.seller_type = 'official'</if>
+        <if test="q.isElectronic != null">AND b.is_electronic = #{q.isElectronic}</if>
+        <if test="q.school != null">AND u.student_auth_status = 2 AND u.school = #{q.school}</if>
+        <if test="q.campus != null">AND u.campus = #{q.campus}</if>
+        <if test="q.city != null">AND <include refid="city"/> = #{q.city}</if>
+        <if test="q.keyword != null">
+            AND (b.title LIKE CONCAT('%', #{q.pattern}, '%') ESCAPE '!'
+                 OR b.author LIKE CONCAT('%', #{q.pattern}, '%') ESCAPE '!'
+                 OR (#{q.isbn} != '' AND REPLACE(REPLACE(b.isbn, '-', ''), ' ', '') = #{q.isbn}))
+        </if>
+        <if test="viewer != null and q.sort == 'recommend'">
+            AND b.user_id != #{viewer}
+            AND NOT EXISTS (SELECT 1 FROM `order` o WHERE o.buyer_id = #{viewer} AND o.book_id = b.id
+                            AND o.pay_status = 1 AND o.order_status != 3)
+        </if>
+    </sql>
+
+    <select id="countBooks" resultType="long">
+        SELECT COUNT(*) <include refid="search"/>
+    </select>
+
+    <select id="rankBooks" resultType="long">
+        SELECT b.id <include refid="search"/>
+        ORDER BY
+        <if test="q.keyword != null and q.sort != 'priceAsc' and q.sort != 'priceDesc'">
+            CASE WHEN b.title = #{q.keyword} OR (#{q.isbn} != '' AND REPLACE(REPLACE(b.isbn, '-', ''), ' ', '') = #{q.isbn}) THEN 0
+                 WHEN b.title LIKE CONCAT(#{q.pattern}, '%') ESCAPE '!' THEN 1
+                 WHEN b.author = #{q.keyword} THEN 2 ELSE 3 END,
+        </if>
+        <if test="q.sort == 'recommend' and !weights.isEmpty()">
+            CASE b.category_id
+            <foreach collection="weights" index="category" item="weight">
+                WHEN #{category} THEN #{weight}
+            </foreach>
+            ELSE 0 END DESC,
+        </if>
+        <choose>
+            <when test="q.sort == 'hot' or q.sort == 'recommend'">
+                (4 * COALESCE(b.want_count, 0) + LOG2(1 + GREATEST(0, COALESCE(b.view_count, 0)))) DESC,
+            </when>
+            <when test="q.sort == 'priceAsc'">b.price ASC,</when>
+            <when test="q.sort == 'priceDesc'">b.price DESC,</when>
+        </choose>
+        b.update_time DESC, b.id DESC
+        LIMIT #{q.size} OFFSET #{q.offset}
+    </select>
+
+    <!-- 卡片只返回展示字段。缓存命中时同样检查库存、封禁和双向拉黑。 -->
+    <select id="readCards" resultType="com.campus.system.entity.Book">
+        SELECT b.id, b.user_id, b.category_id, b.title, b.author, b.isbn, b.price, b.original_price,
+               b.description, b.cover_image, b.detail_images, b.is_electronic, b.stock, b.status,
+               b.create_time, b.update_time, b.view_count, b.want_count, b.seller_type,
+               b.delivery_support, b.shipping_type, b.freight_fee, b.is_deleted,
+               COALESCE(u.nickname, '热心同学') AS seller_nickname, u.avatar AS seller_avatar,
+               IF(u.student_auth_status=2,u.school,NULL) AS seller_school, IF(u.student_auth_status=2,u.campus,NULL) AS seller_campus, u.fans_count, u.review_count,
+               u.seller_rating, u.buyer_rating, <include refid="city"/> AS seller_city
+        FROM book b JOIN `user` u ON u.id = b.user_id
+        WHERE <include refid="visible"/>
+        AND b.id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+        ORDER BY FIELD(b.id, <foreach collection="ids" item="id" separator=",">#{id}</foreach>)
+    </select>
+
+    <select id="favoriteCategories" resultType="int">
+        SELECT b.category_id FROM favorite f JOIN book b ON b.id = f.book_id
+        WHERE f.user_id = #{viewer} AND b.is_deleted = 0
+        ORDER BY f.create_time DESC, f.id DESC LIMIT 40
+    </select>
+
+    <select id="paidCategories" resultType="int">
+        SELECT b.category_id FROM `order` o JOIN book b ON b.id = o.book_id
+        WHERE o.buyer_id = #{viewer} AND o.pay_status = 1 AND o.order_status != 3
+        ORDER BY o.pay_time DESC, o.id DESC LIMIT 40
+    </select>
+
+    <select id="hasBlocks" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM user_relation WHERE relation_type = 2
+                       AND (follower_id = #{viewer} OR target_id = #{viewer}))
+    </select>
+
+    <select id="listCampuses" resultType="map">
+        SELECT DISTINCT u.school, COALESCE(u.campus, '') AS campus
+        FROM book b JOIN `user` u ON u.id = b.user_id
+        WHERE <include refid="visible"/> AND u.student_auth_status = 2 AND u.school != ''
+        ORDER BY u.school, campus LIMIT 500
+    </select>
+</mapper>

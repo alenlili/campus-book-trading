@@ -1,0 +1,18 @@
+{
+  "pages": ["pages/home/index", "pages/mine/index", "pages/book/index", "pages/login/index"],
+  "window": {
+    "navigationBarTitleText": "校园书市",
+    "navigationBarBackgroundColor": "#f5f7f5",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7f5"
+  },
+  "tabBar": {
+    "color": "#687973",
+    "selectedColor": "#106351",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "找书" },
+      { "pagePath": "pages/mine/index", "text": "我的" }
+    ]
+  }
+}

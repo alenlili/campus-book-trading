@@ -1,0 +1,45 @@
+<view class="wrap">
+  <view class="row">
+    <view class="heading">找本好书</view>
+    <picker range="{{schools}}" value="{{school}}" data-key="school" bindchange="select">
+      <view class="school ellipsis">{{schools[school]}} ▾</view>
+    </picker>
+  </view>
+  <view class="row search">
+    <input placeholder="书名、作者或 ISBN" maxlength="80" confirm-type="search" bindinput="input" bindconfirm="search"/>
+    <button class="primary compact" bindtap="search">搜索</button>
+  </view>
+  <view class="filters">
+    <picker wx:if="{{school}}" range="{{campuses}}" value="{{campus}}" data-key="campus" bindchange="select"><view class="filter ellipsis">{{campuses[campus]}} ▾</view></picker>
+    <picker range="{{categories}}" range-key="name" value="{{category}}" data-key="category" bindchange="select"><view class="filter ellipsis">{{categories[category].name}} ▾</view></picker>
+    <picker range="{{types}}" value="{{type}}" data-key="type" bindchange="select"><view class="filter">{{types[type]}} ▾</view></picker>
+    <view class="filter {{official ? 'on' : ''}}" bindtap="official">官方优选</view>
+  </view>
+  <view class="tabs">
+    <view wx:for="{{sorts}}" wx:key="*this" class="tab {{sort === index ? 'active' : ''}}" bindtap="sort" data-index="{{index}}">{{item}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="state">正在找书…</view>
+  <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="turn" data-delta="0">重试</button></view>
+  <block wx:else>
+    <view wx:if="{{!books.length}}" class="state">没有找到图书，换个关键词或校区试试</view>
+    <view class="grid">
+      <view wx:for="{{books}}" wx:key="id" class="book" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+        <view class="poster">
+          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" lazy-load binderror="broken" data-id="{{item.id}}"/>
+          <view wx:else class="fallback">{{item.title}}</view>
+          <text wx:if="{{item.electronic}}" class="badge">电子版</text>
+        </view>
+        <view class="meta">
+          <view class="title ellipsis">{{item.title}}</view>
+          <view class="sub ellipsis">{{item.campus || item.author || '校园书市'}}</view>
+          <view class="price">¥{{item.price}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{page > 1 || more}}" class="row pager">
+      <button class="compact" disabled="{{page === 1}}" data-delta="-1" bindtap="turn">上一页</button>
+      <text class="sub">第 {{page}} 页 · 共 {{total}} 本</text>
+      <button class="compact" disabled="{{!more}}" data-delta="1" bindtap="turn">下一页</button>
+    </view>
+  </block>
+</view>

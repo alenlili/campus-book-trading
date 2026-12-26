@@ -1,0 +1,30 @@
+<view class="wrap">
+  <view wx:if="{{!account}}" class="panel">
+    <view class="heading">我的书架</view>
+    <view class="sub">{{error || '登录后同步收藏、买到的书和卖出的书'}}</view>
+    <button class="primary login" bindtap="login">登录校园书市</button>
+  </view>
+  <block wx:else>
+    <view class="row">
+      <view class="heading ellipsis">{{account.nickname}}</view>
+      <button class="compact" disabled="{{busy}}" bindtap="logout">退出登录</button>
+    </view>
+    <view class="switcher">
+      <view wx:for="{{tabs}}" wx:key="*this" class="{{tab === index ? 'chosen' : ''}}" data-index="{{index}}" bindtap="select">{{item}}</view>
+    </view>
+    <view wx:if="{{loading}}" class="state">正在整理书架…</view>
+    <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="load">重试</button></view>
+    <view wx:elif="{{!rows.length}}" class="state">{{tab === 0 ? '还没有收藏，去找本喜欢的书吧' : '暂无订单'}}</view>
+    <view wx:else>
+      <view class="panel entry" wx:for="{{rows}}" wx:key="id" data-index="{{index}}" bindtap="open">
+        <view class="poster"><image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" lazy-load/><text wx:else>书</text></view>
+        <view class="info">
+          <view class="title ellipsis">{{item.title}}</view>
+          <view class="sub ellipsis">{{item.note}}</view>
+          <view class="row"><text wx:if="{{item.price != null}}" class="price">¥{{item.price}}</text>{{item.status}}</view>
+          <button class="compact" wx:if="{{tab === 0}}" catchtap="remove" data-id="{{item.bookId}}" disabled="{{busy}}">取消收藏</button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

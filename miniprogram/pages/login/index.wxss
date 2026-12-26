@@ -1,0 +1,5 @@
+.heading { margin:80rpx 0 10rpx; }
+.panel { margin-top:46rpx; }
+input { border-bottom:2rpx solid #e6eee9; padding:22rpx 0; margin-bottom:18rpx; height:54rpx; }
+button { margin-top:40rpx; }
+.error { color:#a64a22; font-size:26rpx; }

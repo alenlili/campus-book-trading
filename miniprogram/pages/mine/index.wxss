@@ -1,0 +1,8 @@
+.heading { max-width:450rpx; }
+.login { margin-top:46rpx; }
+.entry { display:flex; padding:24rpx; }
+.poster { width:144rpx; height:202rpx; border-radius:12rpx; margin-right:24rpx; }
+.info { min-width:0; flex:1; }
+.info .row { margin:12rpx 0; font-size:24rpx; }
+.info button { margin-left:auto; width:160rpx; padding:0; }
+.sub { margin-top:8rpx; }

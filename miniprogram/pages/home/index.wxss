@@ -1,0 +1,15 @@
+.school { max-width:340rpx; color:#166651; font-size:26rpx; }
+.search { background:white; padding:14rpx 14rpx 14rpx 26rpx; border-radius:24rpx; margin:26rpx 0 18rpx; }
+.search input { flex:1; min-width:0; }
+.filters { display:flex; flex-wrap:wrap; }
+.filter { font-size:24rpx; padding:12rpx 18rpx; background:#e5ede8; border-radius:14rpx; margin:0 12rpx 8rpx 0; max-width:230rpx; }
+.on { color:white; background:#11604f; }
+.tabs { margin:8rpx 0 18rpx; font-size:26rpx; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22rpx; margin-top:20rpx; }
+.book { background:white; border-radius:22rpx; overflow:hidden; }
+.poster { height:380rpx; }
+.meta { padding:18rpx 20rpx; }
+.meta .sub { margin:6rpx 0 14rpx; }
+.pressed { opacity:.75; }
+.badge { position:absolute; top:16rpx; left:16rpx; font-size:22rpx; background:#165947; color:white; padding:5rpx 12rpx; border-radius:10rpx; }
+.pager { margin-top:32rpx; }
